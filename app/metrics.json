@@ -1,0 +1,220 @@
+{
+  "best_model": "Ensemble Full Geometry (HGB + ExtraTrees)",
+  "cv": {
+    "Baseline (Mean)": {
+      "mean_error_usd": 3028.5,
+      "std": 8.8
+    },
+    "Ridge Regression (Log-Space)": {
+      "mean_error_usd": 422.4,
+      "std": 5.7
+    },
+    "RandomForest (Full Geometry)": {
+      "mean_error_usd": 265.9,
+      "std": 3.5
+    },
+    "HistGradientBoosting (Full Geometry)": {
+      "mean_error_usd": 259.0,
+      "std": 4.6
+    },
+    "Ensemble 4C Core (HGB + ExtraTrees)": {
+      "mean_error_usd": 279.1,
+      "std": 3.1
+    },
+    "Ensemble Full Geometry (HGB + ExtraTrees)": {
+      "mean_error_usd": 250.6,
+      "std": 4.4
+    }
+  },
+  "test_mean_error_usd": 256.0,
+  "test_rmse_usd": 524.2,
+  "test_r2": 0.9828,
+  "median_error_pct": 3.81,
+  "mape_pct": 5.71,
+  "test_4c_mean_error_usd": 282.9,
+  "test_4c_r2": 0.9808,
+  "test_4c_median_error_pct": 5.96,
+  "range_low_ratio": 0.909,
+  "range_high_ratio": 1.089,
+  "range_actually_covers": 0.799,
+  "range_4c_covers": 0.801,
+  "conformal_scale_full": 1.03,
+  "conformal_scale_4c": 1.01,
+  "rare_carat_above": 2.16,
+  "per_group": {
+    "Fair": {
+      "n": 315,
+      "mean_error_usd": 405.5,
+      "median_error_pct": 7.76
+    },
+    "Good": {
+      "n": 977,
+      "mean_error_usd": 274.5,
+      "median_error_pct": 4.57
+    },
+    "Very Good": {
+      "n": 2370,
+      "mean_error_usd": 220.0,
+      "median_error_pct": 3.87
+    },
+    "Premium": {
+      "n": 2786,
+      "mean_error_usd": 332.7,
+      "median_error_pct": 3.7
+    },
+    "Ideal": {
+      "n": 4305,
+      "mean_error_usd": 211.1,
+      "median_error_pct": 3.52
+    }
+  },
+  "per_carat_tier": {
+    "< 0.50 ct": {
+      "n": 3498,
+      "mean_error_usd": 37.0,
+      "median_error_pct": 2.67
+    },
+    "0.50 - 0.99 ct": {
+      "n": 3444,
+      "mean_error_usd": 145.1,
+      "median_error_pct": 4.08
+    },
+    "1.00 - 1.99 ct": {
+      "n": 3388,
+      "mean_error_usd": 457.2,
+      "median_error_pct": 4.58
+    },
+    "2.00+ ct": {
+      "n": 423,
+      "mean_error_usd": 1359.1,
+      "median_error_pct": 7.07
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "log_vol",
+      "importance": 0.1924
+    },
+    {
+      "feature": "x",
+      "importance": 0.1863
+    },
+    {
+      "feature": "y",
+      "importance": 0.1179
+    },
+    {
+      "feature": "carat_x_clarity",
+      "importance": 0.1159
+    },
+    {
+      "feature": "log_carat",
+      "importance": 0.1156
+    },
+    {
+      "feature": "carat",
+      "importance": 0.0907
+    },
+    {
+      "feature": "carat_x_color",
+      "importance": 0.0562
+    },
+    {
+      "feature": "z",
+      "importance": 0.0501
+    },
+    {
+      "feature": "carat_sq",
+      "importance": 0.0287
+    },
+    {
+      "feature": "grade_composite",
+      "importance": 0.0214
+    },
+    {
+      "feature": "clarity_n",
+      "importance": 0.0159
+    },
+    {
+      "feature": "color_n",
+      "importance": 0.0041
+    }
+  ],
+  "residual_histogram": [
+    {
+      "bin": "-30% to -25%",
+      "count": 34
+    },
+    {
+      "bin": "-25% to -20%",
+      "count": 58
+    },
+    {
+      "bin": "-20% to -15%",
+      "count": 176
+    },
+    {
+      "bin": "-15% to -10%",
+      "count": 465
+    },
+    {
+      "bin": "-10% to -5%",
+      "count": 1320
+    },
+    {
+      "bin": "-5% to 0%",
+      "count": 3506
+    },
+    {
+      "bin": "0% to 5%",
+      "count": 2886
+    },
+    {
+      "bin": "5% to 10%",
+      "count": 1237
+    },
+    {
+      "bin": "10% to 15%",
+      "count": 544
+    },
+    {
+      "bin": "15% to 20%",
+      "count": 266
+    },
+    {
+      "bin": "20% to 25%",
+      "count": 113
+    },
+    {
+      "bin": "25% to 30%",
+      "count": 148
+    }
+  ],
+  "geom_stats": {
+    "Fair": {
+      "depth": 65.0,
+      "table": 58.0
+    },
+    "Good": {
+      "depth": 63.4,
+      "table": 58.0
+    },
+    "Ideal": {
+      "depth": 61.8,
+      "table": 56.0
+    },
+    "Premium": {
+      "depth": 61.4,
+      "table": 59.0
+    },
+    "Very Good": {
+      "depth": 62.1,
+      "table": 58.0
+    }
+  },
+  "n_raw": 53940,
+  "n_dropped": 176,
+  "n_train": 43011,
+  "n_test": 10753,
+  "training_seconds": 103.3
+}
