@@ -1,0 +1,6 @@
+# Not needed at runtime on Vercel (keeps the function bundle small).
+# NOTE: app/build_market_data.py IS imported at runtime by market_engine.py - do NOT ignore it.
+app/diamonds.csv
+app/train.py
+app/test_api.py
+requirements-dev.txt

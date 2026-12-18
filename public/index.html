@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DIAMOND.AI // Quant Valuation, Market Drift & Price Forecaster</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='8,5 24,5 30,13 16,29 2,13' fill='%2300d4aa'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <polygon points="8,5 24,5 30,13 16,29 2,13" stroke="url(#dgrad)" stroke-width="2" fill="rgba(56,189,248,0.12)"/>
+            <polyline points="2,13 30,13" stroke="url(#dgrad)" stroke-width="1.4"/>
+            <polyline points="8,5 12,13 16,29 20,13 24,5" stroke="url(#dgrad)" stroke-width="1.2" opacity="0.8"/>
+            <defs>
+              <linearGradient id="dgrad" x1="2" y1="5" x2="30" y2="29" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="50%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#eab308"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">DIAMOND.AI <span class="badge-pro">QUANT v2.0</span></div>
+          <div class="brand-sub">Dual-Mode ML Appraisal • 2018–2026 Market Analytics • Future Price Engine</div>
+        </div>
+      </div>
+
+      <div class="ticker-strip" id="ticker-strip" aria-label="Live market snapshot">
+        <div class="tick"><span class="tick-lbl">IDEX NATURAL</span><span class="tick-val mono" id="tick-idex">--</span></div>
+        <div class="tick"><span class="tick-lbl">ZIMNISKY ROUGH</span><span class="tick-val mono" id="tick-rough">--</span></div>
+        <div class="tick"><span class="tick-lbl">LGD 1CT BENCH</span><span class="tick-val mono" id="tick-lgd">--</span></div>
+        <div class="tick"><span class="tick-lbl">MODEL R² / ERR</span><span class="tick-val mono" id="tick-model">--</span></div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="api-pill" id="api-status"><span class="dot"></span>Connecting…</span>
+        <button class="icon-btn" id="theme-toggle" type="button" title="Toggle Dark / Light Atelier theme" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Workspace modules">
+      <button class="nav-tab active" data-tab="valuation" type="button"><span class="tab-num">01</span> Valuation Lab</button>
+      <button class="nav-tab" data-tab="forecast" type="button"><span class="tab-num">02</span> Future Forecaster</button>
+      <button class="nav-tab" data-tab="market" type="button"><span class="tab-num">03</span> Recent Data &amp; Drift</button>
+      <button class="nav-tab" data-tab="portfolio" type="button"><span class="tab-num">04</span> Portfolio &amp; Batch</button>
+      <button class="nav-tab" data-tab="diagnostics" type="button"><span class="tab-num">05</span> AI Model Diagnostics</button>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- ==================== TAB 01: VALUATION LAB ==================== -->
+    <section id="tab-valuation" class="tab-panel active">
+      <div class="split-layout">
+        <!-- Left Input Rail -->
+        <aside class="card control-rail">
+          <div class="card-head">
+            <h2>Stone Specification</h2>
+            <span class="chip" id="mode-badge">4C + Geometry</span>
+          </div>
+
+          <div class="preset-row" aria-label="Quick presets">
+            <button type="button" class="preset-btn" data-preset="bench1ct">1.0ct Ideal G/VS2</button>
+            <button type="button" class="preset-btn" data-preset="lux2ct">2.0ct Natural GIA</button>
+            <button type="button" class="preset-btn" data-preset="lgd2ct">2.0ct Lab-Grown</button>
+            <button type="button" class="preset-btn" data-preset="rare3ct">3.2ct Rare Trophy</button>
+          </div>
+
+          <form id="val-form" autocomplete="off">
+            <div class="field-group">
+              <label class="field-label">Origin &amp; Market Regime</label>
+              <div class="seg-control" id="origin-seg">
+                <button type="button" class="seg-btn active" data-val="natural">Natural Mined</button>
+                <button type="button" class="seg-btn" data-val="lab_grown">Lab-Grown (CVD/HPHT)</button>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="field-group">
+                <label class="field-label" for="carat">Carat Weight <span class="mono val-readout" id="carat-readout">1.00 ct</span></label>
+                <input id="carat-slider" type="range" min="0.20" max="5.00" step="0.01" value="1.00">
+                <input id="carat" type="number" min="0.20" max="5.10" step="0.01" value="1.00" required>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cert">Grading Lab</label>
+                <select id="cert">
+                  <option value="GIA" selected>GIA (Benchmark)</option>
+                  <option value="AGS">AGS</option>
+                  <option value="IGI">IGI</option>
+                  <option value="Uncertified">Uncertified</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Cut Quality</label>
+              <div class="pill-grid" id="cut-pills"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Color Grade <span class="hint">(D Colorless → J Faint)</span></label>
+              <div class="pill-grid seven" id="color-pills"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Clarity Grade <span class="hint">(IF Flawless → I1 Included)</span></label>
+              <div class="pill-grid eight" id="clarity-pills"></div>
+            </div>
+
+            <details class="geom-drawer" open>
+              <summary>
+                <span>Precision Optical Geometry <span class="hint">(cuts model error from 6.0% → 3.8%)</span></span>
+                <label class="toggle-inline" onclick="event.stopPropagation()">
+                  <input type="checkbox" id="use-geometry" checked> Active
+                </label>
+              </summary>
+              <div class="geom-body" id="geom-inputs">
+                <div class="geom-grid">
+                  <div><label for="depth">Depth %</label><input id="depth" type="number" min="45" max="78" step="0.1" value="61.8"></div>
+                  <div><label for="table">Table %</label><input id="table" type="number" min="45" max="80" step="0.1" value="56.0"></div>
+                  <div><label for="dim-x">Length X (mm)</label><input id="dim-x" type="number" min="1.5" max="15" step="0.01" value="6.42"></div>
+                  <div><label for="dim-y">Width Y (mm)</label><input id="dim-y" type="number" min="1.5" max="15" step="0.01" value="6.42"></div>
+                  <div><label for="dim-z">Depth Z (mm)</label><input id="dim-z" type="number" min="0.9" max="10" step="0.01" value="3.97"></div>
+                  <div class="geom-btn-wrap">
+                    <button type="button" class="btn-ghost" id="btn-autofit">Auto-Fit Proportions</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div class="field-group">
+              <label class="field-label" for="asking-price">Seller Asking Price (US$) <span class="hint">(optional for deal audit)</span></label>
+              <input id="asking-price" type="number" min="1" step="1" placeholder="e.g. 4650">
+            </div>
+
+            <div class="action-row">
+              <button type="submit" class="btn-primary" id="btn-predict">Run AI Valuation</button>
+              <button type="button" class="btn-secondary" id="btn-pin-stone" title="Add to Compare Watchlist">+ Pin</button>
+              <button type="button" class="btn-accent-outline" id="btn-send-forecast">Forecast Future →</button>
+            </div>
+          </form>
+
+          <!-- Interactive 3D Brilliant-Cut Diamond Canvas -->
+          <div class="diamond-3d-box">
+            <div class="d3d-header">
+              <span>Interactive 3D Cut Proportions</span>
+              <span class="mono small" id="d3d-readout">Drag to orbit</span>
+            </div>
+            <canvas id="diamond-3d-canvas" width="380" height="220"></canvas>
+            <div class="d3d-footer mono" id="d3d-metrics">Depth 61.8% • Table 56.0% • L/W 1.000</div>
+          </div>
+        </aside>
+
+        <!-- Right Intelligence Deck -->
+        <div class="deck">
+          <div id="val-error" class="alert-error hidden"></div>
+
+          <!-- Hero Appraisal Strip -->
+          <div class="card hero-valuation" id="hero-val-card">
+            <div class="hero-top">
+              <div>
+                <div class="eyebrow">2026 MARKET-CALIBRATED FAIR VALUATION</div>
+                <div class="hero-price-row">
+                  <span class="hero-price mono" id="out-estimate">$--</span>
+                  <span class="verdict-badge" id="out-verdict">READY</span>
+                </div>
+                <div class="hero-sub" id="out-range-text">80% Conformal Fair Band: -- to --</div>
+              </div>
+              <div class="hero-kpis">
+                <div class="mini-kpi">
+                  <span class="mk-lbl">PRICE / CARAT</span>
+                  <span class="mk-val mono" id="out-ppc">--</span>
+                </div>
+                <div class="mini-kpi">
+                  <span class="mk-lbl">OPTICAL CUT SCORE</span>
+                  <span class="mk-val mono" id="out-prop-score">--</span>
+                </div>
+                <div class="mini-kpi">
+                  <span class="mk-lbl">54K BASELINE MODEL</span>
+                  <span class="mk-val mono" id="out-hist-est">--</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Deal Range Gauge -->
+            <div class="gauge-wrap" id="gauge-wrap">
+              <div class="gauge-labels mono">
+                <span id="g-lo">Good Deal &lt; --</span>
+                <span id="g-mid">Fair Value</span>
+                <span id="g-hi">Overpriced &gt; --</span>
+              </div>
+              <div class="gauge-track">
+                <div class="gauge-band" id="gauge-band"></div>
+                <div class="gauge-pin est" id="pin-est"><span>FAIR</span></div>
+                <div class="gauge-pin ask hidden" id="pin-ask"><span>ASK</span></div>
+              </div>
+            </div>
+
+            <div class="caution-banner hidden" id="out-low-conf">
+              <strong>Low-Confidence Rare Carat Territory:</strong> Stones above 2.16 ct are rare in the 53,764-stone corpus and hit the historical dataset's $18,823 ceiling. Power-law market calibration is active; verify with a certified lab dossier.
+            </div>
+            <div class="verdict-note" id="out-verdict-note"></div>
+          </div>
+
+          <!-- Dual Charts Row: Attribution Waterfall + 5x5 Sensitivity Grid -->
+          <div class="two-col-equal">
+            <div class="card">
+              <div class="card-head">
+                <h3>Price Attribution Waterfall</h3>
+                <span class="hint mono" id="attr-ref">vs. G/VS2/VG</span>
+              </div>
+              <canvas id="waterfall-canvas" width="520" height="260"></canvas>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Color × Clarity Matrix</h3>
+                <span class="hint">Click any cell to re-price</span>
+              </div>
+              <div class="matrix-wrap" id="sensitivity-matrix"></div>
+            </div>
+          </div>
+
+          <!-- Nearest 2025-2026 Comps Table -->
+          <div class="card">
+            <div class="card-head">
+              <h3>Nearest Recent Market Comparables (2025–2026)</h3>
+              <span class="hint mono" id="comps-sub">Top similarity matches</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="comps-table">
+                <thead>
+                  <tr>
+                    <th>Date</th><th>Origin</th><th>Cert</th><th>Carat</th><th>Cut</th>
+                    <th>Color</th><th>Clarity</th><th>Fair Est.</th><th>Asking</th><th>$/ct</th><th>Match</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pinned Watchlist -->
+          <div class="card">
+            <div class="card-head">
+              <h3>Pinned Watchlist &amp; Side-by-Side Compare (<span id="pin-count">0</span>)</h3>
+              <div class="btn-group">
+                <button type="button" class="btn-ghost" id="btn-watchlist-to-batch">Send All to Portfolio Batch →</button>
+                <button type="button" class="btn-ghost" id="btn-clear-pins">Clear</button>
+              </div>
+            </div>
+            <div id="watchlist-empty" class="empty-note">Pin stones from the left panel to compare specs, fair spreads, and $/ct side-by-side.</div>
+            <div class="table-scroll hidden" id="watchlist-wrap">
+              <table class="data-table" id="watchlist-table">
+                <thead>
+                  <tr><th>Spec</th><th>Origin</th><th>Cert</th><th>Fair Price</th><th>Asking</th><th>Verdict</th><th>$/ct</th><th>Action</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 02: FUTURE FORECASTER ==================== -->
+    <section id="tab-forecast" class="tab-panel">
+      <div class="forecast-controls card">
+        <div class="fc-top-row">
+          <div>
+            <div class="eyebrow">ACTIVE TARGET DIAMOND (LINKED TO LAB)</div>
+            <div class="fc-spec-title" id="fc-spec-banner">1.00 ct Ideal G VS2 • Natural (GIA)</div>
+          </div>
+          <div class="fc-selectors">
+            <div class="seg-control" id="horizon-seg">
+              <button type="button" class="seg-btn" data-h="6">6M</button>
+              <button type="button" class="seg-btn" data-h="12">12M</button>
+              <button type="button" class="seg-btn active" data-h="24">24M</button>
+              <button type="button" class="seg-btn" data-h="36">36M</button>
+            </div>
+            <label class="toggle-inline">
+              <input type="checkbox" id="fc-compare-origin" checked> Compare Natural vs. Lab-Grown
+            </label>
+            <label class="toggle-inline">
+              <input type="checkbox" id="fc-show-submodels"> Show Sub-Models (HW / Ridge-AR)
+            </label>
+          </div>
+        </div>
+
+        <div class="scenario-grid" id="scenario-cards">
+          <button type="button" class="scen-card active" data-scen="base">
+            <strong>Base Consensus</strong>
+            <span>Supply discipline + stabilized LGD floor + Q4 holiday seasonality</span>
+          </button>
+          <button type="button" class="scen-card" data-scen="bull_supply">
+            <strong>Supply Squeeze Bull</strong>
+            <span>Tight miner quotas + luxury demand rebound push natural prices up</span>
+          </button>
+          <button type="button" class="scen-card" data-scen="bear_lgd">
+            <strong>LGD Disruption Bear</strong>
+            <span>Aggressive lab-grown market share + softer discretionary spending</span>
+          </button>
+          <button type="button" class="scen-card" data-scen="custom">
+            <strong>Custom Macro Shock</strong>
+            <span>Adjust rough supply, LGD pressure &amp; luxury demand sliders below</span>
+          </button>
+        </div>
+
+        <div class="macro-sliders">
+          <div class="slider-box">
+            <label>Rough Supply Cut Shock <span class="mono" id="lbl-supply">0</span></label>
+            <input type="range" id="sl-supply" min="-25" max="35" step="1" value="0">
+          </div>
+          <div class="slider-box">
+            <label>LGD Substitution Pressure <span class="mono" id="lbl-lgd">0</span></label>
+            <input type="range" id="sl-lgd" min="-25" max="35" step="1" value="0">
+          </div>
+          <div class="slider-box">
+            <label>Luxury Demand Growth Δ <span class="mono" id="lbl-demand">0</span></label>
+            <input type="range" id="sl-demand" min="-25" max="35" step="1" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Projected Price Trajectory &amp; Monte Carlo Confidence Fan (1,000 Paths)</h3>
+            <span class="hint">36-Month Historical Path → Shaded P10/P25/P50/P75/P90 Future Projections</span>
+          </div>
+          <div class="legend-inline mono" id="fc-legend">
+            <span class="lg-item"><i class="sw sw-hist"></i>History</span>
+            <span class="lg-item"><i class="sw sw-p50"></i>Median (P50)</span>
+            <span class="lg-item"><i class="sw sw-band"></i>P10–P90 Band</span>
+            <span class="lg-item"><i class="sw sw-comp"></i>Opposite Origin (Right Axis)</span>
+          </div>
+        </div>
+        <canvas id="forecast-canvas" width="1160" height="400"></canvas>
+      </div>
+
+      <div class="three-col-grid">
+        <div class="card">
+          <div class="card-head"><h3>Strategic Timing Signal</h3></div>
+          <div class="signal-box" id="fc-signal-box">
+            <div class="signal-title" id="fc-signal-title">--</div>
+            <p id="fc-signal-note">--</p>
+            <div class="signal-meta mono">
+              <span>Projected Change: <strong id="fc-end-chg">--</strong></span>
+              <span>Best Seasonal Entry: <strong id="fc-best-entry">--</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Forecast Milestones</h3></div>
+          <div class="table-scroll">
+            <table class="data-table" id="milestones-table">
+              <thead><tr><th>Horizon</th><th>Date</th><th>Bear (P10)</th><th>Expected (P50)</th><th>Bull (P90)</th><th>Chg %</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Ensemble &amp; 12M Walk-Forward Backtest</h3></div>
+          <div class="backtest-kpis">
+            <div class="mini-kpi"><span class="mk-lbl">BACKTEST MAPE</span><span class="mk-val mono" id="bt-mape">--</span></div>
+            <div class="mini-kpi"><span class="mk-lbl">DIRECTION HIT</span><span class="mk-val mono" id="bt-dir">--</span></div>
+            <div class="mini-kpi"><span class="mk-lbl">INDEX RMSE</span><span class="mk-val mono" id="bt-rmse">--</span></div>
+          </div>
+          <div class="weights-list mono" id="fc-weights"></div>
+          <p class="small muted">Walk-forward validation trains only on 2018–2025 data and scores out-of-sample across all 12 months of 2026.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 03: RECENT DATA & DRIFT ==================== -->
+    <section id="tab-market" class="tab-panel">
+      <div class="kpi-grid-6" id="market-kpis">
+        <div class="card kpi-card"><span class="kpi-lbl">IDEX NATURAL (DEC 2026)</span><span class="kpi-num mono" id="mk-idex">--</span><span class="kpi-sub mono" id="mk-idex-yoy">--</span></div>
+        <div class="card kpi-card"><span class="kpi-lbl">PEAK DRAWDOWN (VS MAR '22)</span><span class="kpi-num mono" id="mk-dd">--</span><span class="kpi-sub mono" id="mk-peak">--</span></div>
+        <div class="card kpi-card"><span class="kpi-lbl">LAB-GROWN 1CT BENCH</span><span class="kpi-num mono" id="mk-lgd">--</span><span class="kpi-sub mono" id="mk-lgd-yoy">--</span></div>
+        <div class="card kpi-card"><span class="kpi-lbl">14M MOMENTUM RSI</span><span class="kpi-num mono" id="mk-rsi">--</span><span class="kpi-sub mono" id="mk-vol">--</span></div>
+        <div class="card kpi-card"><span class="kpi-lbl">CARAT DRIFT PSI</span><span class="kpi-num mono" id="mk-psi">--</span><span class="kpi-sub mono" id="mk-drift-sev">--</span></div>
+        <div class="card kpi-card"><span class="kpi-lbl">DETECTED REGIME</span><span class="kpi-num regime-text" id="mk-regime">--</span><span class="kpi-sub" id="mk-regime-sig">--</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>2018–2026 Global Diamond Market Index Explorer</h3>
+            <span class="hint">IDEX Natural Polished vs. Zimnisky Rough vs. Lab-Grown &amp; Carat-Tier Divergence</span>
+          </div>
+          <div class="btn-group">
+            <div class="seg-control" id="mkt-mode-seg">
+              <button type="button" class="seg-btn active" data-mode="macro">Macro Indices</button>
+              <button type="button" class="seg-btn" data-mode="tiers">Carat-Tier Divergence</button>
+              <button type="button" class="seg-btn" data-mode="drivers">Supply &amp; LGD Share</button>
+            </div>
+            <div class="seg-control" id="mkt-zoom-seg">
+              <button type="button" class="seg-btn" data-zoom="12">1Y</button>
+              <button type="button" class="seg-btn" data-zoom="36">3Y</button>
+              <button type="button" class="seg-btn" data-zoom="60">5Y</button>
+              <button type="button" class="seg-btn active" data-zoom="108">ALL</button>
+            </div>
+          </div>
+        </div>
+        <canvas id="market-chart-canvas" width="1160" height="360"></canvas>
+      </div>
+
+      <div class="two-col-equal">
+        <div class="card">
+          <div class="card-head">
+            <h3>Monthly Seasonality Heatmap (MoM % Return)</h3>
+            <span class="hint">Identifies Q4 holiday firmness vs. summer dips</span>
+          </div>
+          <div id="seasonal-heatmap" class="heatmap-wrap"></div>
+          <canvas id="seasonal-bar-canvas" width="520" height="160"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Distribution Drift Audit (2025–2026 vs. 54K Corpus)</h3>
+            <span class="hint mono" id="ks-badge">KS Stat --</span>
+          </div>
+          <div class="drift-grid" id="drift-cards"></div>
+          <h4>Carat-Tier Resilience Since 2022 Peak</h4>
+          <canvas id="tier-dd-canvas" width="520" height="180"></canvas>
+        </div>
+      </div>
+
+      <!-- Custom CSV Ingestion & Live Analysis Lab -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Ingest &amp; Analyze Your Own Recent CSV Market Data</h3>
+            <span class="hint">Upload any CSV with columns: carat, cut, color, clarity (+ optional origin, asking_price)</span>
+          </div>
+          <div class="btn-group">
+            <label class="btn-secondary file-label">
+              Upload CSV File <input type="file" id="csv-file-input" accept=".csv,text/csv" hidden>
+            </label>
+            <button type="button" class="btn-ghost" id="btn-load-sample-csv">Load Sample 2026 Dealer Feed</button>
+            <button type="button" class="btn-primary" id="btn-run-csv">Analyze Recent CSV</button>
+          </div>
+        </div>
+        <textarea id="csv-textarea" class="csv-input mono" rows="4" placeholder="carat,cut,color,clarity,origin,asking_price&#10;1.02,Ideal,G,VS2,natural,4150"></textarea>
+
+        <div id="csv-analysis-out" class="hidden">
+          <div class="kpi-grid-4" id="csv-kpis"></div>
+          <div class="two-col-equal">
+            <div>
+              <h4>Carat vs. Market Price Scatter (Uploaded Data)</h4>
+              <canvas id="csv-scatter-canvas" width="520" height="250"></canvas>
+            </div>
+            <div>
+              <h4>Top Underpriced Bargains &amp; Overpriced Outliers</h4>
+              <div class="table-scroll">
+                <table class="data-table" id="csv-outliers-table">
+                  <thead><tr><th>Type</th><th>Spec</th><th>Origin</th><th>Fair</th><th>Asking</th><th>Spread</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 04: PORTFOLIO & BATCH ==================== -->
+    <section id="tab-portfolio" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Batch Portfolio Valuator &amp; Future Return Screener</h3>
+            <span class="hint">Appraise &amp; project up to 60 diamonds simultaneously</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn-ghost" id="btn-load-sample-port">Load 8-Stone Inventory</button>
+            <button type="button" class="btn-ghost" id="btn-export-port">Export Report CSV</button>
+            <select id="port-horizon" class="compact-select">
+              <option value="12" selected>Forecast +12 Months</option>
+              <option value="24">Forecast +24 Months</option>
+              <option value="36">Forecast +36 Months</option>
+            </select>
+            <select id="port-scenario" class="compact-select">
+              <option value="base" selected>Base Consensus</option>
+              <option value="bull_supply">Supply Squeeze Bull</option>
+              <option value="bear_lgd">LGD Disruption Bear</option>
+            </select>
+            <button type="button" class="btn-primary" id="btn-run-portfolio">Evaluate Batch</button>
+          </div>
+        </div>
+        <textarea id="port-textarea" class="csv-input mono" rows="5" placeholder="carat,cut,color,clarity,origin,cert,asking_price"></textarea>
+      </div>
+
+      <div id="port-results" class="hidden">
+        <div class="kpi-grid-4" id="port-kpis"></div>
+        <div class="card">
+          <div class="card-head"><h3>Portfolio Stone-by-Stone Audit</h3></div>
+          <div class="table-scroll">
+            <table class="data-table" id="port-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Carat</th><th>Cut / Color / Clarity</th><th>Origin</th><th>Cert</th>
+                  <th>2026 Fair Est.</th><th>80% Range</th><th>Asking</th><th>Verdict</th><th>Projected Value</th><th>Chg %</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 05: AI MODEL DIAGNOSTICS ==================== -->
+    <section id="tab-diagnostics" class="tab-panel">
+      <div class="kpi-grid-4" id="diag-kpis"></div>
+
+      <div class="two-col-equal">
+        <div class="card">
+          <div class="card-head">
+            <h3>5-Fold Cross-Validation Model Benchmark</h3>
+            <span class="hint">Lower MAE ($) is better</span>
+          </div>
+          <canvas id="cv-chart-canvas" width="520" height="250"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Top Feature Importances (Full Geometry Ensemble)</h3>
+            <span class="hint">ExtraTrees split contribution</span>
+          </div>
+          <canvas id="imp-chart-canvas" width="520" height="250"></canvas>
+        </div>
+      </div>
+
+      <div class="two-col-equal">
+        <div class="card">
+          <div class="card-head">
+            <h3>Test Residual Error Distribution</h3>
+            <span class="hint">Centered tightly at 0% (MedErr 3.81%)</span>
+          </div>
+          <canvas id="resid-chart-canvas" width="520" height="230"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Fairness &amp; Tier Accuracy Breakdown</h3></div>
+          <div class="two-col-equal tight">
+            <table class="data-table" id="cut-fairness-table">
+              <thead><tr><th>Cut Grade</th><th>N</th><th>MAE ($)</th><th>Med Err %</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <table class="data-table" id="tier-acc-table">
+              <thead><tr><th>Carat Tier</th><th>N</th><th>MAE ($)</th><th>Med Err %</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Error Analysis Audit — Top Outlier Test Predictions (errors.csv)</h3>
+          <span class="hint">Inspecting structural outliers helps verify model robustness</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="errors-table">
+            <thead>
+              <tr><th>Carat</th><th>Cut</th><th>Color</th><th>Clarity</th><th>Depth</th><th>Table</th><th>X×Y×Z</th><th>Actual ($)</th><th>Predicted ($)</th><th>Error %</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-bar">
+    <span>DIAMOND.AI Quant Terminal • Trained on 53,764 deduplicated diamonds + 2018–2026 IDEX/Zimnisky/LGD macro index data</span>
+    <span class="mono">Not a certified gemological appraisal • FastAPI + scikit-learn + Monte Carlo</span>
+  </footer>
+
+  <script src="diamond3d.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
